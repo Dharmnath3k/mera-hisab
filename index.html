@@ -11,52 +11,81 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF2EF;--card:#fff;--ink:#14261F;--mute:#5E7068;--line:#D8E1DB;--on:#2457D6;--cash:#B7791F;--out:#C2412D;--in:#1F8A5B;--acc:#14261F;--accInk:#fff;
+:root{--bg:#F2F5F2;--card:#fff;--ink:#14261F;--mute:#60736A;--line:#DDE6DF;--on:#2457D6;--cash:#B7791F;--out:#C2412D;--in:#1F8A5B;--acc:#173B2D;--accInk:#fff;--shadow:0 8px 24px rgba(20,38,31,.06);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A16;--card:#18271F;--ink:#E8F0EB;--mute:#92A59B;--line:#27382F;--on:#7DA2FF;--cash:#F0B54A;--out:#FF8A74;--in:#4FD08F;--acc:#E8F0EB;--accInk:#0F1A16}}
 :root[data-theme="dark"]{--bg:#0F1A16;--card:#18271F;--ink:#E8F0EB;--mute:#92A59B;--line:#27382F;--on:#7DA2FF;--cash:#F0B54A;--out:#FF8A74;--in:#4FD08F;--acc:#E8F0EB;--accInk:#0F1A16}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind',system-ui,sans-serif;font-size:16px;line-height:1.4}
-.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
-h1{font-size:20px;margin:4px 0 12px;font-weight:700}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.total{font-size:34px;font-weight:700;letter-spacing:-.5px}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind',system-ui,sans-serif;font-size:16px;line-height:1.45;min-width:320px}
+.wrap{width:min(100%,600px);margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{display:flex;align-items:center;gap:10px;font-size:23px;margin:2px 2px 16px;font-weight:700;letter-spacing:-.3px}
+h1:before{content:"₹";display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--acc);color:var(--accInk);font-size:22px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+.balance-card{background:linear-gradient(140deg,#173B2D,#245743);border:0;color:#fff;padding:20px}
+.balance-card .sub,.balance-card .stats{color:rgba(255,255,255,.76)}
+.balance-card .stats b{color:#FFD28A}
+.balance-card .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24)}
+.balance-card .pill.on,.balance-card .pill.on b,.balance-card .pill.on span{color:#B8CEFF}
+.balance-card .pill.cash,.balance-card .pill.cash b,.balance-card .pill.cash span{color:#FFD28A}
+.total{font-size:clamp(34px,9vw,42px);font-weight:700;letter-spacing:-.7px;line-height:1.15;margin-top:3px}
 .sub{color:var(--mute);font-size:13px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .pill{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line)}
 .pill b{display:block;font-size:20px}
 .pill.on{border-color:var(--on)}.pill.on b,.pill.on span{color:var(--on)}
 .pill.cash{border-color:var(--cash)}.pill.cash b,.pill.cash span{color:var(--cash)}
-.stats{display:flex;gap:16px;margin-top:12px;font-size:14px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
 .stats b{color:var(--out);font-weight:600}
 input,select,button{font:inherit;color:var(--ink)}
-input[type=text],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+input[type=text],input[type=number],select{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--on);outline-offset:1px}
-.row{display:flex;gap:8px;align-items:center}
-.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--acc);color:var(--accInk);font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;min-width:0}
+.row>input{flex:1}
+.row>select{flex:0 0 38%}
+.btn{min-height:46px;border:0;border-radius:12px;padding:10px 17px;background:var(--acc);color:var(--accInk);font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s,filter .15s}
+.btn:active,.chip:active{transform:scale(.98)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.mic{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.btn.danger{color:var(--out);border-color:var(--out)}
+.mic{width:48px;height:48px;flex:none;border-radius:15px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
 .mic.live{background:var(--out);color:#fff;border-color:var(--out)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
-.chip{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 13px;font-size:14px;cursor:pointer}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chip{min-height:38px;flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;font-size:14px;cursor:pointer}
 .chip.sel{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
 .prev{margin-top:8px;font-size:14px;color:var(--mute);min-height:20px}
 .day{font-size:13px;color:var(--mute);margin:14px 2px 6px;font-weight:600}
-.tx{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .tx:last-child{border-bottom:0}
-.tx .n{font-weight:600}.tx .m{font-size:12.5px;color:var(--mute)}
+.tx>div:first-child{min-width:0;flex:1}
+.tx .n{font-weight:600;overflow-wrap:anywhere}.tx .m{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
 .amt{font-weight:700;white-space:nowrap}.amt.o{color:var(--out)}.amt.i{color:var(--in)}.amt.t{color:var(--mute)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:4px 8px}
+.x{width:42px;height:42px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:21px;cursor:pointer;padding:4px}
+.x:hover{background:var(--bg);color:var(--out)}
 .empty{text-align:center;color:var(--mute);padding:22px 8px}
-.ftot{display:flex;justify-content:space-between;font-size:14px;margin:6px 2px;color:var(--mute)}
+.ftot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;margin:6px 2px;color:var(--mute)}
 .ftot b{color:var(--ink)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
 .seg button{flex:1;border:0;background:transparent;padding:9px;font-weight:600;cursor:pointer}
 .seg button.sel{background:var(--acc);color:var(--accInk)}
-label{font-size:13px;color:var(--mute);display:block;margin:8px 0 4px}
+label{font-size:13px;color:var(--mute);display:block;margin:10px 0 5px}
+details summary{padding:3px 1px}
+details[open] summary{margin-bottom:10px}
+.hint{line-height:1.5}
+@media(max-width:380px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .card{padding:14px;border-radius:17px}
+ .balance-card{padding:17px}
+ .btn{padding-left:13px;padding-right:13px}
+ .ftot{font-size:13px}
+}
+@media(min-width:700px){
+ .wrap{padding-top:28px}
+ h1{margin-bottom:20px}
+ .card{padding:20px}
+ .balance-card{padding:24px}
+}
 </style>
 </head>
 <body>
@@ -68,8 +97,8 @@ const ONL=/^(online|ऑनलाइन|upi|यूपीआई|gpay|phonepe|paytm
 const FILL=new Set(['rupye','rupaye','rupees','rupee','rs','₹','रुपये','रुपए','रुपया','ka','ki','ke','का','की','के','se','से','diya','kiya','kharch','खर्च','ko','me','mein','में','kar','kia','किया','दिया','ruppe','rupya','inr','mujhe','kisi','ne','ne','maine','mene','ने','मैंने','मुझे','किसी','or','aur','और','to','तो','bhi','hai','h']);
 const S={open:null,tx:[],f:{mode:'all',cat:'all',per:'all',q:''},type:'out',mode:'cash'};
 let rec=null;
-function load(){try{const r=localStorage.getItem('hisab-v1');if(r){const d=JSON.parse(r);S.open=d.open;S.tx=d.tx||[];S.mode=d.mode||'cash'}}catch(e){}}
-function save(){try{localStorage.setItem('hisab-v1',JSON.stringify({open:S.open,tx:S.tx,mode:S.mode}))}catch(e){}}
+function load(){try{const r=localStorage.getItem('hisab-v1');if(r){const d=JSON.parse(r);S.open=d.open;S.tx=d.tx||[];S.mode=d.mode||'cash'}}catch(e){alert('Pehle se saved data read nahi ho paya. Data overwrite na karein; backup file se restore karein.')}}
+function save(){try{const data=JSON.stringify({open:S.open,tx:S.tx,mode:S.mode});localStorage.setItem('hisab-v1',data);if(localStorage.getItem('hisab-v1')!==data)throw new Error('Storage verification failed');return true}catch(e){alert('Data save nahi ho paya. Browser storage full ya disabled ho sakti hai. App band karne se pehle Backup download karein.');return false}}
 const R=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bal(){const b={online:S.open.online,cash:S.open.cash};S.tx.forEach(t=>{if(t.type==='tf'){b[t.from]-=t.amt;b[t.to]+=t.amt}else b[t.mode]+=t.type==='in'?t.amt:-t.amt});return b}
@@ -113,7 +142,17 @@ function setBal(){
 function start(){
  const o=+document.getElementById('so').value||0,c=+document.getElementById('sc').value||0;
  S.open={online:o,cash:c};save();render()}
-function del(id){S.tx=S.tx.filter(t=>t.id!==id);save();render()}
+function confirmTwice(first,second){return confirm(first)&&confirm(second)}
+function del(id){
+ const tx=S.tx.find(t=>t.id===id);if(!tx)return;
+ const label=`${tx.item} · ${R(tx.amt)}`;
+ if(!confirmTwice(`Entry delete karein?\n${label}`,`Doosri pushti: "${label}" ko hamesha ke liye delete karna hai?`))return;
+ S.tx=S.tx.filter(t=>t.id!==id);save();render()
+}
+function resetAll(){
+ if(!confirmTwice('Saara balance aur transaction data reset hoga. Aage badhein?','Aakhri pushti: poora Mera Hisab data delete kar dein? Pehle Backup zaroori data bachane ka tareeka hai.'))return;
+ S.open=null;S.tx=[];save();render()
+}
 function mic(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,pv=document.getElementById('prev');
  if(!SR){pv.textContent='Is browser me mic nahi chalta, type kijiye.';return}
@@ -144,11 +183,11 @@ function render(){
  list.forEach(t=>{const day=new Date(t.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
   if(day!==last){rows+=`<div class="day">${day}</div>`;last=day}
   rows+=`<div class="tx"><div><div class="n">${esc(t.item)}</div><div class="m"><span class="dot" style="background:var(--${t.mode==='online'?'on':'cash'})"></span>${t.mode==='online'?'Online':'Cash'} · ${esc(t.cat)} · ${new Date(t.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div></div>
-  <div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete" onclick="del(${t.id})">×</button></div></div>`});
+  <div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete ${esc(t.item)}" title="Delete entry" onclick="del(${t.id})">×</button></div></div>`});
  const chip=(k,v,l)=>`<button class="chip ${S.f[k]===v?'sel':''}" onclick="setF('${k}','${v}')">${l}</button>`;
  const keep=document.activeElement&&document.activeElement.id==='inp'?document.getElementById('inp').value:'';
  app.innerHTML=`<h1>Mera Hisab</h1>
- <div class="card"><div class="sub">Total bacha hua</div><div class="total">${R(tot)}</div>
+ <div class="card balance-card"><div class="sub">Total bacha hua</div><div class="total">${R(tot)}</div>
   <div class="split"><div class="pill on"><span class="sub" style="color:inherit">Online</span><b>${R(b.online)}</b></div><div class="pill cash"><span class="sub" style="color:inherit">Cash</span><b>${R(b.cash)}</b></div></div>
   <div class="stats"><div>Aaj: <b>${R(today)}</b></div><div>Is mahine: <b>${R(month)}</b></div></div></div>
  <div class="card">
@@ -167,7 +206,7 @@ function render(){
  <details class="card"><summary style="cursor:pointer;font-weight:600">Balance theek karein</summary>
   <label for="bo">Online abhi kitna hai</label><input id="bo" type="number" inputmode="decimal" value="${b.online}">
   <label for="bc">Cash abhi kitna hai</label><input id="bc" type="number" inputmode="decimal" value="${b.cash}">
-  <div style="margin-top:12px" class="row"><button class="btn" onclick="setBal()">Save</button><button class="btn ghost" onclick="exportData()">Backup</button><button class="btn ghost" onclick="document.getElementById('imp').click()">Restore</button><input id="imp" type="file" accept=".json" hidden onchange="importData(this)"><button class="btn ghost" onclick="if(confirm('Sab data hat jayega. Pakka?')){S.open=null;S.tx=[];save();render()}">Sab reset</button></div></details>`;
+  <div style="margin-top:12px" class="row"><button class="btn" onclick="setBal()">Save</button><button class="btn ghost" onclick="exportData()">Backup</button><button class="btn ghost" onclick="document.getElementById('imp').click()">Restore</button><input id="imp" type="file" accept=".json" hidden onchange="importData(this)"><button class="btn ghost danger" onclick="resetAll()">Sab reset</button></div><div class="hint">Data isi browser me save hota hai. Phone ya browser data clear karne se pehle Backup download kar lein.</div></details>`;
  if(keep){const i=document.getElementById('inp');i.value=keep;i.focus()}
 }
 function listHTML(list,fo,fi,rows){
@@ -178,10 +217,10 @@ function renderList(){
  let rows='',last='';
  list.forEach(t=>{const day=new Date(t.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
   if(day!==last){rows+=`<div class="day">${day}</div>`;last=day}
-  rows+=`<div class="tx"><div><div class="n">${esc(t.item)}</div><div class="m"><span class="dot" style="background:var(--${t.mode==='online'?'on':'cash'})"></span>${t.mode==='online'?'Online':'Cash'} · ${esc(t.cat)} · ${new Date(t.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div></div><div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete" onclick="del(${t.id})">×</button></div></div>`});
+  rows+=`<div class="tx"><div><div class="n">${esc(t.item)}</div><div class="m"><span class="dot" style="background:var(--${t.mode==='online'?'on':'cash'})"></span>${t.mode==='online'?'Online':'Cash'} · ${esc(t.cat)} · ${new Date(t.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div></div><div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete ${esc(t.item)}" title="Delete entry" onclick="del(${t.id})">×</button></div></div>`});
  document.getElementById('listbox').innerHTML=listHTML(list,fo,fi,rows)}
 function exportData(){try{const b=new Blob([JSON.stringify({open:S.open,tx:S.tx,mode:S.mode})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mera-hisab-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){alert('Backup nahi ban paya')}}
-function importData(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.open||!Array.isArray(d.tx))throw 0;if(!confirm('Abhi ka data badal jayega. Restore karein?'))return;S.open=d.open;S.tx=d.tx;S.mode=d.mode||'cash';save();render()}catch(e){alert('Ye sahi backup file nahi hai')}};r.readAsText(f)}
+function importData(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.open||!Array.isArray(d.tx))throw 0;if(!confirmTwice('Restore se abhi ka data replace ho jayega. Pehle current data ka Backup bana hai?', 'Doosri pushti: backup file ka data load karke current data replace karein?'))return;S.open=d.open;S.tx=d.tx;S.mode=d.mode||'cash';save();render()}catch(e){alert('Ye sahi backup file nahi hai')}};r.readAsText(f)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 load();render();
 </script>
