@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mera Hisab</title>
+<meta name="description" content="Cash aur online kharch ka aasan hisab">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14261F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mera Hisab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +23,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind',system-ui
 .wrap{width:min(100%,600px);margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 h1{display:flex;align-items:center;gap:10px;font-size:23px;margin:2px 2px 16px;font-weight:700;letter-spacing:-.3px}
 h1:before{content:"₹";display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:var(--acc);color:var(--accInk);font-size:22px;box-shadow:var(--shadow)}
+.brand{flex:1}
+.install-btn{min-height:40px;padding:8px 13px;font-size:14px}
+.install-btn:disabled{opacity:.8;cursor:default}
+dialog{width:min(calc(100% - 32px),420px);border:1px solid var(--line);border-radius:20px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 20px 70px rgba(0,0,0,.24)}
+dialog::backdrop{background:rgba(7,18,12,.55);backdrop-filter:blur(3px)}
+.install-title{font-size:20px;font-weight:700;margin:0 0 8px}
+.install-copy{color:var(--mute);margin:0 0 18px;line-height:1.55}
+.install-actions{display:flex;justify-content:flex-end;gap:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
 .balance-card{background:linear-gradient(140deg,#173B2D,#245743);border:0;color:#fff;padding:20px}
 .balance-card .sub,.balance-card .stats{color:rgba(255,255,255,.76)}
@@ -90,6 +100,11 @@ details[open] summary{margin-bottom:10px}
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<dialog id="installDialog" aria-labelledby="installTitle">
+ <div class="install-title" id="installTitle">Phone me app install karein</div>
+ <p class="install-copy" id="installCopy"></p>
+ <div class="install-actions"><button class="btn ghost" onclick="closeInstallHelp()">Baad me</button><button class="btn" id="installDialogAction" onclick="installApp()">Install karein</button></div>
+</dialog>
 <script>
 const CATS=['Khana','Safar','Recharge/Bill','Shopping','Sehat','Anya'];
 const KW={Khana:'biryani briyani khana chai nashta samosa pizza burger roti sabzi sabji dudh doodh fruit fal lunch dinner chowmein momos mithai thali paratha दूध खाना चाय बिरयानी समोसा नाश्ता',Safar:'petrol diesel bus auto metro train ticket cab ola uber rickshaw bike पेट्रोल बस टिकट ऑटो',"Recharge/Bill":'recharge wifi bill bijli light gas rent kiraya emi रिचार्ज बिल बिजली किराया',Shopping:'kapde kapda shoes jute amazon flipkart shirt jeans saman सामान कपड़े जूते',Sehat:'dawa dawai medicine doctor dava दवा दवाई डॉक्टर'};
@@ -97,6 +112,28 @@ const ONL=/^(online|ऑनलाइन|upi|यूपीआई|gpay|phonepe|paytm
 const FILL=new Set(['rupye','rupaye','rupees','rupee','rs','₹','रुपये','रुपए','रुपया','ka','ki','ke','का','की','के','se','से','diya','kiya','kharch','खर्च','ko','me','mein','में','kar','kia','किया','दिया','ruppe','rupya','inr','mujhe','kisi','ne','ne','maine','mene','ने','मैंने','मुझे','किसी','or','aur','और','to','तो','bhi','hai','h']);
 const S={open:null,tx:[],f:{mode:'all',cat:'all',per:'all',q:''},type:'out',mode:'cash'};
 let rec=null;
+let installPrompt=null;
+function isInstalled(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function installControl(){return isInstalled()?'<button class="btn install-btn" disabled>Installed</button>':'<button class="btn install-btn" onclick="openInstallHelp()">Install app</button>'}
+function openInstallHelp(){
+ if(isInstalled()){alert('Mera Hisab pehle se app ke roop me installed hai.');return}
+ const dialog=document.getElementById('installDialog'),copy=document.getElementById('installCopy'),action=document.getElementById('installDialogAction');
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(installPrompt){copy.textContent='Mera Hisab ko home screen par install karke app ki tarah use karein. Aapka saved data isi device par rahega.';action.hidden=false}
+ else if(ios){copy.textContent='Safari ke Share button par tap karein, phir “Add to Home Screen” chunein. Uske baad “Add” par tap karein.';action.hidden=true}
+ else{copy.textContent='Browser menu (⋮) kholkar “Install app” ya “Add to Home screen” chunein. Agar option na dikhe, page ko Chrome ya Edge me kholein.';action.hidden=true}
+ if(typeof dialog.showModal==='function')dialog.showModal();else alert(copy.textContent)
+}
+function closeInstallHelp(){document.getElementById('installDialog').close()}
+async function installApp(){
+ if(!installPrompt){openInstallHelp();return}
+ const prompt=installPrompt;installPrompt=null;
+ try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')document.getElementById('installDialog').close()}
+ catch(e){alert('Install prompt nahi khul paya. Browser menu se “Install app” chunein.')}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+window.addEventListener('appinstalled',()=>{installPrompt=null;const dialog=document.getElementById('installDialog');if(dialog.open)dialog.close();render()});
+document.getElementById('installDialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 function load(){try{const r=localStorage.getItem('hisab-v1');if(r){const d=JSON.parse(r);S.open=d.open;S.tx=d.tx||[];S.mode=d.mode||'cash'}}catch(e){alert('Pehle se saved data read nahi ho paya. Data overwrite na karein; backup file se restore karein.')}}
 function save(){try{const data=JSON.stringify({open:S.open,tx:S.tx,mode:S.mode});localStorage.setItem('hisab-v1',data);if(localStorage.getItem('hisab-v1')!==data)throw new Error('Storage verification failed');return true}catch(e){alert('Data save nahi ho paya. Browser storage full ya disabled ho sakti hai. App band karne se pehle Backup download karein.');return false}}
 const R=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -171,7 +208,7 @@ function setF(k,v){S.f[k]=v;render()}
 function render(){
  const app=document.getElementById('app');
  if(!S.open){
-  app.innerHTML=`<h1>Mera Hisab</h1><div class="card"><div class="sub">Shuruaat: abhi aapke paas kitna paisa hai?</div>
+  app.innerHTML=`<h1><span class="brand">Mera Hisab</span>${installControl()}</h1><div class="card"><div class="sub">Shuruaat: abhi aapke paas kitna paisa hai?</div>
   <label for="so">Online (bank / UPI) me</label><input id="so" type="number" inputmode="decimal" placeholder="0">
   <label for="sc">Cash (haath me)</label><input id="sc" type="number" inputmode="decimal" placeholder="0">
   <div style="margin-top:14px"><button class="btn" onclick="start()">Shuru karein</button></div></div>`;return}
@@ -186,7 +223,7 @@ function render(){
   <div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete ${esc(t.item)}" title="Delete entry" onclick="del(${t.id})">×</button></div></div>`});
  const chip=(k,v,l)=>`<button class="chip ${S.f[k]===v?'sel':''}" onclick="setF('${k}','${v}')">${l}</button>`;
  const keep=document.activeElement&&document.activeElement.id==='inp'?document.getElementById('inp').value:'';
- app.innerHTML=`<h1>Mera Hisab</h1>
+ app.innerHTML=`<h1><span class="brand">Mera Hisab</span>${installControl()}</h1>
  <div class="card balance-card"><div class="sub">Total bacha hua</div><div class="total">${R(tot)}</div>
   <div class="split"><div class="pill on"><span class="sub" style="color:inherit">Online</span><b>${R(b.online)}</b></div><div class="pill cash"><span class="sub" style="color:inherit">Cash</span><b>${R(b.cash)}</b></div></div>
   <div class="stats"><div>Aaj: <b>${R(today)}</b></div><div>Is mahine: <b>${R(month)}</b></div></div></div>
@@ -221,7 +258,7 @@ function renderList(){
  document.getElementById('listbox').innerHTML=listHTML(list,fo,fi,rows)}
 function exportData(){try{const b=new Blob([JSON.stringify({open:S.open,tx:S.tx,mode:S.mode})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mera-hisab-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){alert('Backup nahi ban paya')}}
 function importData(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.open||!Array.isArray(d.tx))throw 0;if(!confirmTwice('Restore se abhi ka data replace ho jayega. Pehle current data ka Backup bana hai?', 'Doosri pushti: backup file ka data load karke current data replace karein?'))return;S.open=d.open;S.tx=d.tx;S.mode=d.mode||'cash';save();render()}catch(e){alert('Ye sahi backup file nahi hai')}};r.readAsText(f)}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>{console.error('Service worker registration failed:',e);alert('Offline app setup nahi ho paya. Install karne ke liye internet connection check karke page reload karein.')}));
 load();render();
 </script>
 </body>
