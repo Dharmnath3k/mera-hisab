@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mera Hisab</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14261F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mera Hisab">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2EF;--card:#fff;--ink:#14261F;--mute:#5E7068;--line:#D8E1DB;--on:#2457D6;--cash:#B7791F;--out:#C2412D;--in:#1F8A5B;--acc:#14261F;--accInk:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A16;--card:#18271F;--ink:#E8F0EB;--mute:#92A59B;--line:#27382F;--on:#7DA2FF;--cash:#F0B54A;--out:#FF8A74;--in:#4FD08F;--acc:#E8F0EB;--accInk:#0F1A16}}
+:root[data-theme="dark"]{--bg:#0F1A16;--card:#18271F;--ink:#E8F0EB;--mute:#92A59B;--line:#27382F;--on:#7DA2FF;--cash:#F0B54A;--out:#FF8A74;--in:#4FD08F;--acc:#E8F0EB;--accInk:#0F1A16}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hind',system-ui,sans-serif;font-size:16px;line-height:1.4}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:20px;margin:4px 0 12px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.total{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:13px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pill{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line)}
+.pill b{display:block;font-size:20px}
+.pill.on{border-color:var(--on)}.pill.on b,.pill.on span{color:var(--on)}
+.pill.cash{border-color:var(--cash)}.pill.cash b,.pill.cash span{color:var(--cash)}
+.stats{display:flex;gap:16px;margin-top:12px;font-size:14px;color:var(--mute)}
+.stats b{color:var(--out);font-weight:600}
+input,select,button{font:inherit;color:var(--ink)}
+input[type=text],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--on);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--acc);color:var(--accInk);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.mic{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.mic.live{background:var(--out);color:#fff;border-color:var(--out)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 13px;font-size:14px;cursor:pointer}
+.chip.sel{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.prev{margin-top:8px;font-size:14px;color:var(--mute);min-height:20px}
+.day{font-size:13px;color:var(--mute);margin:14px 2px 6px;font-weight:600}
+.tx{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .n{font-weight:600}.tx .m{font-size:12.5px;color:var(--mute)}
+.amt{font-weight:700;white-space:nowrap}.amt.o{color:var(--out)}.amt.i{color:var(--in)}.amt.t{color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.x{border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;padding:4px 8px}
+.empty{text-align:center;color:var(--mute);padding:22px 8px}
+.ftot{display:flex;justify-content:space-between;font-size:14px;margin:6px 2px;color:var(--mute)}
+.ftot b{color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:0;background:transparent;padding:9px;font-weight:600;cursor:pointer}
+.seg button.sel{background:var(--acc);color:var(--accInk)}
+label{font-size:13px;color:var(--mute);display:block;margin:8px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const CATS=['Khana','Safar','Recharge/Bill','Shopping','Sehat','Anya'];
+const KW={Khana:'biryani briyani khana chai nashta samosa pizza burger roti sabzi sabji dudh doodh fruit fal lunch dinner chowmein momos mithai thali paratha दूध खाना चाय बिरयानी समोसा नाश्ता',Safar:'petrol diesel bus auto metro train ticket cab ola uber rickshaw bike पेट्रोल बस टिकट ऑटो',"Recharge/Bill":'recharge wifi bill bijli light gas rent kiraya emi रिचार्ज बिल बिजली किराया',Shopping:'kapde kapda shoes jute amazon flipkart shirt jeans saman सामान कपड़े जूते',Sehat:'dawa dawai medicine doctor dava दवा दवाई डॉक्टर'};
+const ONL=/^(online|ऑनलाइन|upi|यूपीआई|gpay|phonepe|paytm|card|कार्ड|ओनलाइन)$/,CSH=/^(cash|case|cesh|कैश|केस|नकद|नगद|कॅश|कैस)$/,INC=/^(jama|जमा|mila|मिला|salary|सैलरी|income|received|aaya|आया)$/;
+const FILL=new Set(['rupye','rupaye','rupees','rupee','rs','₹','रुपये','रुपए','रुपया','ka','ki','ke','का','की','के','se','से','diya','kiya','kharch','खर्च','ko','me','mein','में','kar','kia','किया','दिया','ruppe','rupya','inr','mujhe','kisi','ne','ne','maine','mene','ने','मैंने','मुझे','किसी','or','aur','और','to','तो','bhi','hai','h']);
+const S={open:null,tx:[],f:{mode:'all',cat:'all',per:'all',q:''},type:'out',mode:'cash'};
+let rec=null;
+function load(){try{const r=localStorage.getItem('hisab-v1');if(r){const d=JSON.parse(r);S.open=d.open;S.tx=d.tx||[];S.mode=d.mode||'cash'}}catch(e){}}
+function save(){try{localStorage.setItem('hisab-v1',JSON.stringify({open:S.open,tx:S.tx,mode:S.mode}))}catch(e){}}
+const R=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function bal(){const b={online:S.open.online,cash:S.open.cash};S.tx.forEach(t=>{if(t.type==='tf'){b[t.from]-=t.amt;b[t.to]+=t.amt}else b[t.mode]+=t.type==='in'?t.amt:-t.amt});return b}
+function cat(item){const w=item.toLowerCase().split(/\s+/);for(const c in KW){const k=KW[c].split(' ');if(w.some(x=>k.includes(x)))return c}return 'Anya'}
+function parse(text){
+ const s=text.toLowerCase().replace(/\bde\s+(diya|dia)/g,'diya').replace(/\ble\s+(liya|lia)/g,'liya').replace(/दे\s+दिया/g,'दिया').replace(/ले\s+लिया/g,'लिया');
+ const toks=s.replace(/[₹,]/g,' ').split(/\s+/).filter(Boolean);
+ const GV=/^(diya|dia|दिया)$/,TK=/^(liya|lia|लिया|mila|मिला|aaya|आया|mile|aaye)$/;
+ let amt=null,mode=null,type=null,item=[],gave=null,got=null;
+ for(let i=0;i<toks.length;i++){const l=toks[i];
+  if(amt===null&&/^\d+(\.\d+)?$/.test(l)){amt=parseFloat(l);continue}
+  const m=ONL.test(l)?'online':CSH.test(l)?'cash':null;
+  if(m){mode=m;const n=toks[i+1]||'';if(GV.test(n)){gave=m;i++}else if(TK.test(n)){got=m;i++}continue}
+  if(TK.test(l)){type='in';continue}
+  if(GV.test(l))continue;
+  if(INC.test(l)){type='in';continue}
+  if(FILL.has(l))continue;
+  item.push(l)}
+ if(gave&&got&&gave!==got)return{amt,type:'tf',from:gave,to:got,mode:got,item:''};
+ if(got&&!gave){type='in';mode=got}
+ if(gave&&!got)mode=gave;
+ return{amt,mode,type,item:item.join(' ')}}
+function inPer(t){const p=S.f.per;if(p==='all')return true;const d=new Date(t),n=new Date();
+ if(p==='today')return d.toDateString()===n.toDateString();
+ if(p==='week')return n-d<7*864e5;
+ if(p==='month')return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();return true}
+function filtered(){const q=S.f.q.toLowerCase();return S.tx.filter(t=>(S.f.mode==='all'||t.mode===S.f.mode||t.from===S.f.mode||t.to===S.f.mode)&&(S.f.cat==='all'||t.cat===S.f.cat)&&inPer(t.t)&&(!q||t.item.toLowerCase().includes(q)))}
+function add(){
+ const el=document.getElementById('inp'),p=parse(el.value);
+ if(!p.amt){document.getElementById('prev').textContent='Rakam likhiye, jaise: 50 biryani cash';return}
+ const NM={online:'Online',cash:'Cash'};
+ if(p.type==='tf'){S.tx.unshift({id:Date.now(),t:Date.now(),amt:p.amt,type:'tf',from:p.from,to:p.to,mode:p.to,item:NM[p.from]+' se '+NM[p.to]+' me badla',cat:'Badlav'});save();el.value='';render();return}
+ const mode=p.mode||S.mode,type=p.type||S.type;
+ S.mode=mode;
+ S.tx.unshift({id:Date.now(),t:Date.now(),amt:p.amt,mode,type,item:p.item||(type==='in'?'Jama':'Kharch'),cat:type==='in'?'Jama':cat(p.item)});
+ save();el.value='';render();
+}
+function setBal(){
+ const o=+document.getElementById('bo').value,c=+document.getElementById('bc').value;
+ const b=bal();S.open.online+=o-b.online;S.open.cash+=c-b.cash;save();render()}
+function start(){
+ const o=+document.getElementById('so').value||0,c=+document.getElementById('sc').value||0;
+ S.open={online:o,cash:c};save();render()}
+function del(id){S.tx=S.tx.filter(t=>t.id!==id);save();render()}
+function mic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,pv=document.getElementById('prev');
+ if(!SR){pv.textContent='Is browser me mic nahi chalta, type kijiye.';return}
+ try{rec=new SR();rec.lang='hi-IN';rec.interimResults=false;
+ rec.onresult=e=>{document.getElementById('inp').value=e.results[0][0].transcript;preview();add()};
+ rec.onerror=()=>{pv.textContent='Mic nahi chala. Type karke add kijiye.';document.getElementById('mic').classList.remove('live')};
+ rec.onend=()=>document.getElementById('mic').classList.remove('live');
+ rec.start();document.getElementById('mic').classList.add('live');pv.textContent='Boliye…'}catch(e){pv.textContent='Mic nahi chala. Type kijiye.'}}
+function preview(){
+ const v=document.getElementById('inp').value,pv=document.getElementById('prev');
+ if(!v.trim()){pv.textContent='';return}
+ const p=parse(v);if(!p.amt){pv.textContent='';return}
+ if(p.type==='tf'){pv.textContent=`${R(p.amt)} · ${p.from} se ${p.to} me badlav (${p.from} kam, ${p.to} zyada)`;return}
+ pv.textContent=(p.type||S.type)==='in'?`${R(p.amt)} jama · ${p.mode||S.mode}`:`${R(p.amt)} · ${p.item||'Kharch'} · ${p.mode||S.mode} · ${cat(p.item)}`}
+function setF(k,v){S.f[k]=v;render()}
+function render(){
+ const app=document.getElementById('app');
+ if(!S.open){
+  app.innerHTML=`<h1>Mera Hisab</h1><div class="card"><div class="sub">Shuruaat: abhi aapke paas kitna paisa hai?</div>
+  <label for="so">Online (bank / UPI) me</label><input id="so" type="number" inputmode="decimal" placeholder="0">
+  <label for="sc">Cash (haath me)</label><input id="sc" type="number" inputmode="decimal" placeholder="0">
+  <div style="margin-top:14px"><button class="btn" onclick="start()">Shuru karein</button></div></div>`;return}
+ const b=bal(),tot=b.online+b.cash,now=new Date();
+ const spent=(f)=>S.tx.filter(t=>t.type==='out'&&f(new Date(t.t))).reduce((a,t)=>a+t.amt,0);
+ const today=spent(d=>d.toDateString()===now.toDateString()),month=spent(d=>d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear());
+ const list=filtered(),fo=list.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0),fi=list.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
+ let rows='',last='';
+ list.forEach(t=>{const day=new Date(t.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
+  if(day!==last){rows+=`<div class="day">${day}</div>`;last=day}
+  rows+=`<div class="tx"><div><div class="n">${esc(t.item)}</div><div class="m"><span class="dot" style="background:var(--${t.mode==='online'?'on':'cash'})"></span>${t.mode==='online'?'Online':'Cash'} · ${esc(t.cat)} · ${new Date(t.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div></div>
+  <div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete" onclick="del(${t.id})">×</button></div></div>`});
+ const chip=(k,v,l)=>`<button class="chip ${S.f[k]===v?'sel':''}" onclick="setF('${k}','${v}')">${l}</button>`;
+ const keep=document.activeElement&&document.activeElement.id==='inp'?document.getElementById('inp').value:'';
+ app.innerHTML=`<h1>Mera Hisab</h1>
+ <div class="card"><div class="sub">Total bacha hua</div><div class="total">${R(tot)}</div>
+  <div class="split"><div class="pill on"><span class="sub" style="color:inherit">Online</span><b>${R(b.online)}</b></div><div class="pill cash"><span class="sub" style="color:inherit">Cash</span><b>${R(b.cash)}</b></div></div>
+  <div class="stats"><div>Aaj: <b>${R(today)}</b></div><div>Is mahine: <b>${R(month)}</b></div></div></div>
+ <div class="card">
+  <div class="seg"><button class="${S.type==='out'?'sel':''}" onclick="S.type='out';render()">Kharch</button><button class="${S.type==='in'?'sel':''}" onclick="S.type='in';render()">Jama (paisa aaya)</button></div>
+  <div class="row"><input id="inp" type="text" autocomplete="off" placeholder="50 biryani cash" oninput="preview()" onkeydown="if(event.key==='Enter')add()"><button class="mic" id="mic" aria-label="Bol kar likhein" onclick="mic()">🎤</button></div>
+  <div class="prev" id="prev"></div>
+  <div class="row" style="margin-top:8px"><div class="chips" style="flex:1">
+   <button class="chip ${S.mode==='cash'?'sel':''}" onclick="S.mode='cash';save();render()">Cash</button><button class="chip ${S.mode==='online'?'sel':''}" onclick="S.mode='online';save();render()">Online</button></div>
+   <button class="btn" onclick="add()">Add</button></div>
+  <div class="hint">Paisa aaya: 500 cash mila. Badlav: 500 online diya cash liya. Mode na bolein to upar wala mode lagega.</div></div>
+ <div class="card"><div class="chips">${chip('mode','all','Sab')}${chip('mode','cash','Cash')}${chip('mode','online','Online')}</div>
+  <div class="chips">${chip('cat','all','Sab category')}${CATS.concat(['Jama','Badlav']).map(c=>chip('cat',c,c)).join('')}</div>
+  <div class="row" style="margin-top:4px"><select aria-label="Samay" onchange="setF('per',this.value)">${[['all','Sab din'],['today','Aaj'],['week','7 din'],['month','Is mahine']].map(([v,l])=>`<option value="${v}" ${S.f.per===v?'selected':''}>${l}</option>`).join('')}</select>
+  <input type="text" id="q" placeholder="Khoj: biryani" value="${esc(S.f.q)}" oninput="S.f.q=this.value;renderList()"></div></div>
+ <div id="listbox">${listHTML(list,fo,fi,rows)}</div>
+ <details class="card"><summary style="cursor:pointer;font-weight:600">Balance theek karein</summary>
+  <label for="bo">Online abhi kitna hai</label><input id="bo" type="number" inputmode="decimal" value="${b.online}">
+  <label for="bc">Cash abhi kitna hai</label><input id="bc" type="number" inputmode="decimal" value="${b.cash}">
+  <div style="margin-top:12px" class="row"><button class="btn" onclick="setBal()">Save</button><button class="btn ghost" onclick="exportData()">Backup</button><button class="btn ghost" onclick="document.getElementById('imp').click()">Restore</button><input id="imp" type="file" accept=".json" hidden onchange="importData(this)"><button class="btn ghost" onclick="if(confirm('Sab data hat jayega. Pakka?')){S.open=null;S.tx=[];save();render()}">Sab reset</button></div></details>`;
+ if(keep){const i=document.getElementById('inp');i.value=keep;i.focus()}
+}
+function listHTML(list,fo,fi,rows){
+ return `<div class="ftot"><span>${list.length} entry</span><span>Kharch <b>${R(fo)}</b>${fi?` · Jama <b>${R(fi)}</b>`:''}</span></div>
+ <div class="card">${list.length?rows:'<div class="empty">Kuch nahi mila. Upar se pehla kharch add kijiye.</div>'}</div>`}
+function renderList(){
+ const list=filtered(),fo=list.filter(t=>t.type==='out').reduce((a,t)=>a+t.amt,0),fi=list.filter(t=>t.type==='in').reduce((a,t)=>a+t.amt,0);
+ let rows='',last='';
+ list.forEach(t=>{const day=new Date(t.t).toLocaleDateString('en-IN',{day:'numeric',month:'short',weekday:'short'});
+  if(day!==last){rows+=`<div class="day">${day}</div>`;last=day}
+  rows+=`<div class="tx"><div><div class="n">${esc(t.item)}</div><div class="m"><span class="dot" style="background:var(--${t.mode==='online'?'on':'cash'})"></span>${t.mode==='online'?'Online':'Cash'} · ${esc(t.cat)} · ${new Date(t.t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}</div></div><div class="row"><span class="amt ${t.type==='tf'?'t':t.type==='in'?'i':'o'}">${t.type==='tf'?'⇄ ':t.type==='in'?'+':'−'}${R(t.amt)}</span><button class="x" aria-label="Delete" onclick="del(${t.id})">×</button></div></div>`});
+ document.getElementById('listbox').innerHTML=listHTML(list,fo,fi,rows)}
+function exportData(){try{const b=new Blob([JSON.stringify({open:S.open,tx:S.tx,mode:S.mode})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mera-hisab-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){alert('Backup nahi ban paya')}}
+function importData(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.open||!Array.isArray(d.tx))throw 0;if(!confirm('Abhi ka data badal jayega. Restore karein?'))return;S.open=d.open;S.tx=d.tx;S.mode=d.mode||'cash';save();render()}catch(e){alert('Ye sahi backup file nahi hai')}};r.readAsText(f)}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+load();render();
+</script>
+</body>
+</html>
